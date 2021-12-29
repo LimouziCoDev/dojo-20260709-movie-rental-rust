@@ -1,0 +1,9 @@
+# Vim
+*~
+*.swp
+
+# Intellij
+.idea
+*.iml
+
+target/
