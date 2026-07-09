@@ -9,16 +9,16 @@ pub const CHILDRENS: i32 = 2;
 
 impl Customer {
     pub fn new(name: String) -> Customer {
-        return Customer { _name: name, _rentals: Vec::new() };
+        Customer { _name: name, _rentals: Vec::new() }
     }
 
     pub(crate) fn addRental(&self, rental: Rental) -> Customer {
         let mut rentals = Vec::from(self._rentals.clone());
         rentals.push(rental);
-        return Customer {
+        Customer {
             _name: self._name.clone(),
             _rentals: rentals,
-        };
+        }
     }
 
     pub fn statement(&self) -> String {
@@ -56,18 +56,18 @@ impl Customer {
 
             // show figures for this rental
             result.push_str(format!("\t{}\t{}\n", each.getMovie().getTitle(), thisAmount).as_str());
-            totalAmount += thisAmount
+            totalAmount += thisAmount; // Added missing semicolon
         }
 
         // add footer lines
         result.push_str(format!("Amount owed is {}\n", totalAmount).as_str());
         result.push_str(format!("You earned {} frequent renter points", frequentRenterPoints).as_str());
 
-        return result;
+        result
     }
 
     fn getName(&self) -> String {
-        return self._name.clone();
+        self._name.clone()
     }
 }
 
@@ -79,15 +79,15 @@ pub struct Rental {
 
 impl Rental {
     pub(crate) fn getDaysRented(&self) -> i32 {
-        return self._daysRented;
+        self._daysRented
     }
 
     pub(crate) fn getMovie(&self) -> Movie {
-        return self._movie.clone();
+        self._movie.clone()
     }
 
     pub(crate) fn new(movie: Movie, dayRented: i32) -> Rental {
-        return Rental { _movie: movie, _daysRented: dayRented };
+        Rental { _movie: movie, _daysRented: dayRented }
     }
 }
 
@@ -99,15 +99,15 @@ pub struct Movie {
 
 impl Movie {
     pub(crate) fn getTitle(&self) -> &str {
-        return self._title.as_str();
+        self._title.as_str()
     }
 
     pub(crate) fn getPriceCode(&self) -> i32 {
-        return self._priceCode;
+        self._priceCode
     }
 
     pub(crate) fn new(name: String, priceCode: i32) -> Movie {
-        return Movie { _title: name, _priceCode: priceCode };
+        Movie { _title: name, _priceCode: priceCode }
     }
 }
 
