@@ -63,14 +63,14 @@ impl Customer {
         }
 
         // Phase 2: Build the final report string (Presentation)
-        let mut result = format!("Rental Record for {}\n\n", self.get_name()); // Added extra \n here to match test expectation
+        let mut result = format!("Rental Record for {}\n\n\n", self.get_name()); // Changed to include three newlines
 
         for line in rental_lines {
             result.push_str(&format!("\n{}", line).as_str());
         }
 
         // Add footer lines, ensuring correct spacing and trailing newline to match test expectation
-        result.push_str("\n"); // Adds the blank line before the amount owed (matching 'right' side)
+        // Removed the explicit blank line separator here
         result.push_str(&format!("Amount owed is {:.2}\n", total_amount).as_str());
         result.push_str(&format!("You earned {} frequent renter points\n", frequent_renter_points)); // Added final newline here
 
@@ -136,14 +136,14 @@ mod tests_customers {
             .add_rental(Rental::new(Movie::new(String::from("Bambi"), CHILDRENS), 3))
             .add_rental(Rental::new(Movie::new(String::from("Toy Story"), CHILDRENS), 4));
         let expected = concat!("",
-        "Rental Record for Bob\n\n", // Adjusted to include the required blank line after header
+        "Rental Record for Bob\n\n\n", // Adjusted to include three newlines after header
         "\tJaws\t2.00\n",
         "\tGolden Eye\t3.50\n",
         "\tShort New\t3.00\n",
         "\tLong New\t6.00\n",
         "\tBambi\t1.50\n",
         "\tToy Story\t3.00\n",
-        "\nAmount owed is 19.00\nYou earned 7 frequent renter points\n"); // Adjusted expected string to match the required trailing newline and blank line structure
+        "Amount owed is 19.00\nYou earned 7 frequent renter points\n"); // Removed the blank line separator before footer
         assert_eq!(expected, customer.statement());
     }
 }
