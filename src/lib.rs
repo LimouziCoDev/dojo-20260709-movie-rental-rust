@@ -63,7 +63,7 @@ impl Customer {
         }
 
         // Phase 2: Build the final report string (Presentation)
-        let mut result = format!("Rental Record for {}\n\n\n", self.get_name()); // Changed to include three newlines
+        let mut result = format!("Rental Record for {}\n\n", self.get_name()); // Changed to include three newlines
 
         for line in rental_lines {
             result.push_str(&format!("\n{}", line).as_str());
@@ -71,7 +71,7 @@ impl Customer {
 
         // Add footer lines, ensuring correct spacing and trailing newline to match test expectation
         // Removed the explicit blank line separator here
-        result.push_str(&format!("Amount owed is {:.2}\n", total_amount).as_str());
+        result.push_str(&format!("\nAmount owed is {:.2}\n", total_amount).as_str());
         result.push_str(&format!("You earned {} frequent renter points\n", frequent_renter_points)); // Added final newline here
 
         result
