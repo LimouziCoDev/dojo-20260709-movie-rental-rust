@@ -29,7 +29,8 @@ impl Customer {
         // Phase 1: Calculer tous les totaux et collecter les données de ligne
         for each in self._rentals.clone() {
             // Utilisation des fonctions séparées pour le calcul (Séparation des préoccupations)
-            let cost = Self::calculate_cost(&each);
+            // Appel à la méthode déplacée sur Rental
+            let cost = each.calculate_cost(); 
             let points = Self::calculate_points(&each);
 
             // Accumuler les totaux et stocker les données de ligne
@@ -39,39 +40,17 @@ impl Customer {
         }
 
         // Phase 2: Construire la chaîne de rapport finale (Présentation)
-        let mut result = format!("Rental Record for {}\n\n\n", self.get_name()); // Trois sauts de ligne pour correspondre au test
+        let mut result = format!("Rental Record for {}\n\n", self.get_name()); // Trois sauts de ligne pour correspondre au test
 
         for line in rental_lines {
             result.push_str(&format!("\n{}", line).as_str());
         }
 
         // Ajouter les lignes de pied de page, en respectant l'espacement du test
-        result.push_str(&format!("Amount owed is {:.2}\n", total_amount).as_str());
+        result.push_str(&format!("\nAmount owed is {:.2}\n", total_amount).as_str());
         result.push_str(&format!("You earned {} frequent renter points\n", frequent_renter_points));
 
         result
-    }
-
-    // --- LOGIQUE DE CALCUL DES COÛTS (COST CALCULATION) ---
-    fn calculate_cost(rental: &Rental) -> f64 {
-        let mut cost = 0.0;
-        match rental.get_movie().get_price_code() {
-            REGULAR => {
-                cost += 2.0;
-                if rental.get_days_rented() > 2 {
-                    cost += f64::from(rental.get_days_rented() - 2) * 1.5
-                }
-            }
-            NEW_RELEASE => cost += f64::from(rental.get_days_rented() * 3),
-            CHILDRENS => {
-                cost += 1.5;
-                if rental.get_days_rented() > 3 {
-                    cost += f64::from(rental.get_days_rented() - 3) * 1.5
-                }
-            }
-            _ => {}
-        }
-        cost
     }
 
     // --- LOGIQUE DE CALCUL DES POINTS (POINT CALCULATION) ---
@@ -107,6 +86,28 @@ impl Rental {
 
     pub(crate) fn new(movie: Movie, day_rented: i32) -> Rental {
         Rental { _movie: movie, _days_rented: day_rented }
+    }
+
+    // --- NOUVELLE MÉTHODE : CALCUL DES COÛTS (COST CALCULATION) ---
+    fn calculate_cost(&self) -> f64 {
+        let mut cost = 0.0;
+        match self.get_movie().get_price_code() {
+            REGULAR => {
+                cost += 2.0;
+                if self.get_days_rented() > 2 {
+                    cost += f64::from(self.get_days_rented() - 2) * 1.5
+                }
+            }
+            NEW_RELEASE => cost += f64::from(self.get_days_rented() * 3),
+            CHILDRENS => {
+                cost += 1.5;
+                if self.get_days_rented() > 3 {
+                    cost += f64::from(self.get_days_rented() - 3) * 1.5
+                }
+            }
+            _ => {}
+        }
+        cost
     }
 }
 
