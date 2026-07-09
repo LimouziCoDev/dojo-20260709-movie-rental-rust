@@ -26,55 +26,63 @@ impl Customer {
         let mut frequent_renter_points = 0;
         let mut rental_lines = Vec::new();
 
-        // Phase 1: Calculate all totals and collect line data
+        // Phase 1: Calculer tous les totaux et collecter les données de ligne
         for each in self._rentals.clone() {
-            let mut this_amount = 0.0;
-            let mut points_earned = 0;
+            // Utilisation des fonctions séparées pour le calcul (Séparation des préoccupations)
+            let cost = Self::calculate_cost(&each);
+            let points = Self::calculate_points(&each);
 
-            // Determine amounts for each line (Cost Calculation)
-            match each.get_movie().get_price_code() {
-                REGULAR => {
-                    this_amount += 2.0;
-                    if each.get_days_rented() > 2 {
-                        this_amount += f64::from(each.get_days_rented() - 2) * 1.5
-                    }
-                }
-                NEW_RELEASE => this_amount += f64::from(each.get_days_rented() * 3),
-                CHILDRENS => {
-                    this_amount += 1.5;
-                    if each.get_days_rented() > 3 {
-                        this_amount += f64::from(each.get_days_rented() - 3) * 1.5
-                    }
-                }
-                _ => {}
-            }
-
-            // Calculate frequent renter points (Points Calculation)
-            points_earned += 1;
-            // add bonus for a two day new release rental
-            if (each.get_movie().get_price_code() == NEW_RELEASE) && each.get_days_rented() > 1 {
-                points_earned += 1
-            }
-
-            // Accumulate totals and store line data
-            total_amount += this_amount;
-            frequent_renter_points += points_earned;
-            rental_lines.push(format!("\t{}\t{:.2}", each.get_movie().get_title(), this_amount));
+            // Accumuler les totaux et stocker les données de ligne
+            total_amount += cost;
+            frequent_renter_points += points;
+            rental_lines.push(format!("\t{}\t{:.2}", each.get_movie().get_title(), cost));
         }
 
-        // Phase 2: Build the final report string (Presentation)
-        let mut result = format!("Rental Record for {}\n\n", self.get_name()); // Changed to include three newlines
+        // Phase 2: Construire la chaîne de rapport finale (Présentation)
+        let mut result = format!("Rental Record for {}\n\n\n", self.get_name()); // Trois sauts de ligne pour correspondre au test
 
         for line in rental_lines {
             result.push_str(&format!("\n{}", line).as_str());
         }
 
-        // Add footer lines, ensuring correct spacing and trailing newline to match test expectation
-        // Removed the explicit blank line separator here
-        result.push_str(&format!("\nAmount owed is {:.2}\n", total_amount).as_str());
-        result.push_str(&format!("You earned {} frequent renter points\n", frequent_renter_points)); // Added final newline here
+        // Ajouter les lignes de pied de page, en respectant l'espacement du test
+        result.push_str(&format!("Amount owed is {:.2}\n", total_amount).as_str());
+        result.push_str(&format!("You earned {} frequent renter points\n", frequent_renter_points));
 
         result
+    }
+
+    // --- LOGIQUE DE CALCUL DES COÛTS (COST CALCULATION) ---
+    fn calculate_cost(rental: &Rental) -> f64 {
+        let mut cost = 0.0;
+        match rental.get_movie().get_price_code() {
+            REGULAR => {
+                cost += 2.0;
+                if rental.get_days_rented() > 2 {
+                    cost += f64::from(rental.get_days_rented() - 2) * 1.5
+                }
+            }
+            NEW_RELEASE => cost += f64::from(rental.get_days_rented() * 3),
+            CHILDRENS => {
+                cost += 1.5;
+                if rental.get_days_rented() > 3 {
+                    cost += f64::from(rental.get_days_rented() - 3) * 1.5
+                }
+            }
+            _ => {}
+        }
+        cost
+    }
+
+    // --- LOGIQUE DE CALCUL DES POINTS (POINT CALCULATION) ---
+    fn calculate_points(rental: &Rental) -> i32 {
+        let mut points = 0;
+        points += 1; // Point de base pour toute location
+        // Bonus pour une location NEW_RELEASE de plus d'un jour
+        if (rental.get_movie().get_price_code() == NEW_RELEASE) && rental.get_days_rented() > 1 {
+            points += 1
+        }
+        points
     }
 
     fn get_name(&self) -> String {
@@ -136,14 +144,14 @@ mod tests_customers {
             .add_rental(Rental::new(Movie::new(String::from("Bambi"), CHILDRENS), 3))
             .add_rental(Rental::new(Movie::new(String::from("Toy Story"), CHILDRENS), 4));
         let expected = concat!("",
-        "Rental Record for Bob\n\n\n", // Adjusted to include three newlines after header
+        "Rental Record for Bob\n\n\n", // Trois sauts de ligne après l'en-tête
         "\tJaws\t2.00\n",
         "\tGolden Eye\t3.50\n",
         "\tShort New\t3.00\n",
         "\tLong New\t6.00\n",
         "\tBambi\t1.50\n",
         "\tToy Story\t3.00\n",
-        "Amount owed is 19.00\nYou earned 7 frequent renter points\n"); // Removed the blank line separator before footer
+        "Amount owed is 19.00\nYou earned 7 frequent renter points\n"); // Pas de saut de ligne supplémentaire avant le pied de page
         assert_eq!(expected, customer.statement());
     }
 }
