@@ -1,5 +1,9 @@
 # Movie Rental
 
+2026-07-09 
+
+Try make the kata, with aider, ollama and gemma4
+
 This source code follows Martin Fowler's book "Refactoring, Improving the Design of Existing Code".
 
 When you find you have to add a feature to a program, and the program's code is not
