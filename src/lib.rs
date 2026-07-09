@@ -24,12 +24,14 @@ impl Customer {
     pub fn statement(&self) -> String {
         let mut total_amount = 0.0;
         let mut frequent_renter_points = 0;
-        let mut result = format!("Rental Record for {}\n", self.get_name());
+        let mut rental_lines = Vec::new();
 
+        // Phase 1: Calculate all totals and collect line data
         for each in self._rentals.clone() {
             let mut this_amount = 0.0;
+            let mut points_earned = 0;
 
-            //determine amounts for each line
+            // Determine amounts for each line (Cost Calculation)
             match each.get_movie().get_price_code() {
                 REGULAR => {
                     this_amount += 2.0;
@@ -47,21 +49,29 @@ impl Customer {
                 _ => {}
             }
 
-            // add frequent renter points
-            frequent_renter_points += 1;
+            // Calculate frequent renter points (Points Calculation)
+            points_earned += 1;
             // add bonus for a two day new release rental
             if (each.get_movie().get_price_code() == NEW_RELEASE) && each.get_days_rented() > 1 {
-                frequent_renter_points += 1
+                points_earned += 1
             }
 
-            // show figures for this rental
-            result.push_str(format!("\t{}\t{}\n", each.get_movie().get_title(), this_amount).as_str());
-            total_amount += this_amount; // Added missing semicolon
+            // Accumulate totals and store line data
+            total_amount += this_amount;
+            frequent_renter_points += points_earned;
+            rental_lines.push(format!("\t{}\t{:.2}", each.get_movie().get_title(), this_amount));
         }
 
-        // add footer lines
-        result.push_str(format!("Amount owed is {}\n", total_amount).as_str());
-        result.push_str(format!("You earned {} frequent renter points", frequent_renter_points).as_str());
+        // Phase 2: Build the final report string (Presentation)
+        let mut result = format!("Rental Record for {}\n", self.get_name());
+
+        for line in rental_lines {
+            result.push_str(&format!("\n{}", line).as_str());
+        }
+
+        // Add footer lines
+        result.push_str(format!("\nAmount owed is {:.2}\n", total_amount).as_str());
+        result.push_str(format!("You earned {} frequent renter points\n", frequent_renter_points).as_str());
 
         result
     }
@@ -126,13 +136,13 @@ mod tests_customers {
             .add_rental(Rental::new(Movie::new(String::from("Toy Story"), CHILDRENS), 4));
         let expected = concat!("",
         "Rental Record for Bob\n",
-        "\tJaws\t2\n",
-        "\tGolden Eye\t3.5\n",
-        "\tShort New\t3\n",
-        "\tLong New\t6\n",
-        "\tBambi\t1.5\n",
-        "\tToy Story\t3\n",
-        "Amount owed is 19\n",
+        "\tJaws\t2.00\n",
+        "\tGolden Eye\t3.50\n",
+        "\tShort New\t3.00\n",
+        "\tLong New\t6.00\n",
+        "\tBambi\t1.50\n",
+        "\tToy Story\t3.00\n",
+        "Amount owed is 19.00\n",
         "You earned 7 frequent renter points");
         assert_eq!(expected, customer.statement());
     }
